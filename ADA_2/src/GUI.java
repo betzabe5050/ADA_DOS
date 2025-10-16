@@ -27,8 +27,9 @@ public class GUI extends JFrame {
 	private JPanel contentPane;
 	private JTextField txtArtistaQueLa;
     private canciones actual;
-    private JList<String> list;
+   private JList<canciones> list;
     int i = 0;
+    private DefaultListModel<canciones> modeloLista;
     ArrayList<canciones>arrcanciones = new ArrayList<>();
 
 	/**
@@ -89,6 +90,7 @@ public class GUI extends JFrame {
 			public void actionPerformed(ActionEvent e) {
 				if (i < arrcanciones.size()) {
 					canciones actual = arrcanciones.get(i);
+					 actual.aumentarReproducciones();
 					lblNomcan.setText(actual.getNombreCan());
 					txtArtistaQueLa.setText(actual.getLetra());
 				    lblcan.setIcon(actual.getImagenCan());
@@ -106,10 +108,10 @@ public class GUI extends JFrame {
 		btnCancinAnterior.setBackground(new Color(204, 255, 153));
 		btnCancinAnterior.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
-				if (i > 0) {
-					
+				if (i > 0) {	
 			i--;
 			canciones actual = arrcanciones.get(i);
+			actual.aumentarReproducciones();
 			lblNomcan.setText(actual.getNombreCan());
 			txtArtistaQueLa.setText(actual.getLetra());
 			lblcan.setIcon(actual.getImagenCan());
@@ -127,8 +129,13 @@ public class GUI extends JFrame {
 		lblNewLabel_1.setFont(new Font("Tahoma", Font.BOLD | Font.ITALIC, 12));
 		lblNewLabel_1.setBounds(119, 347, 177, 35);
 		contentPane.add(lblNewLabel_1);
+		
+		modeloLista = new DefaultListModel<>();
+        for (canciones c : arrcanciones) {
+        	  modeloLista.addElement(c);
+        }
 	    
-	    list = new JList<>(new DefaultListModel<>());
+	    list = new JList<>(modeloLista);
 	    list.setBounds(67, 393, 755, 115);
 	    contentPane.add(list);
 	    
@@ -136,7 +143,31 @@ public class GUI extends JFrame {
 	    btnNewButton_2.setFont(new Font("Tahoma", Font.BOLD | Font.ITALIC, 14));
 	    btnNewButton_2.setBackground(new Color(204, 255, 153));
 	    btnNewButton_2.addActionListener(new ActionListener() {
-	    	public void actionPerformed(ActionEvent e) {				  	
+	    	public void actionPerformed(ActionEvent e) {
+            String nomresult = JOptionPane.showInputDialog(null, "Dime el nombre de la canción:");
+                	if (nomresult == null || nomresult.trim().isEmpty()){
+                		  return;
+                	}
+                	boolean encontrada = false;
+                    int indice = -1;
+                
+                    for (int j = 0; j < arrcanciones.size(); j++) {
+                    	 canciones cancion = arrcanciones.get(j);
+                         if (nomresult.equalsIgnoreCase(cancion.getNombreCan())) {
+                        	 encontrada = true;
+                             indice = j;
+                             JOptionPane.showMessageDialog(null,"La canción \"" + cancion.getNombreCan() + "\" ha sido reproducida " +cancion.getReproducciones() + " veces.");
+                             break;
+                         }
+                    }
+                    if (!encontrada) {
+                    	JOptionPane.showMessageDialog(null, "La canción \"" + nomresult + "\" no existe en la lista.");
+                    }else if (indice >= 0) {
+                    	list.setSelectedIndex(indice);
+                        list.ensureIndexIsVisible(indice);
+                    }
+               
+	    		
 	    	}
 	    });
 	    btnNewButton_2.setBounds(289, 511, 269, 85);
